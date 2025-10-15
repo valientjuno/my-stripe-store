@@ -1,103 +1,143 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+import { useState } from "react";
+import { loadStripe, StripeElementsOptions } from "@stripe/stripe-js";
+import { Elements } from "@stripe/react-stripe-js";
+import { FiShoppingCart } from "react-icons/fi";
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+// These components should be created in Task 4
+import PaymentSuccess from "@/components/PaymentSuccess";
+import PaymentForm from "@/components/PaymentForm";
+
+// Make sure to place your publishable key in your .env.local file
+const stripePromise = loadStripe(
+  process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!
+);
+
+// Dummy product data
+const product = {
+  id: "prod_premium_coffee_01",
+  name: "Celestial Coffee Blend",
+  description:
+    "A rich, aromatic blend of hand-picked beans from the high mountains of Colombia.",
+  price: 2999, // $29.99 represented in cents
+  image:
+    "https://images.unsplash.com/photo-1511920183353-3c9c9b02ce7c?w=400&h=300&fit=crop&q=80",
+};
+
+// Main App Component
+export default function HomePage() {
+  const [showPayment, setShowPayment] = useState(false);
+  const [paymentSuccess, setPaymentSuccess] = useState(false);
+  const [clientSecret, setClientSecret] = useState<string | null>(null);
+
+  const handleBuyNow = async () => {
+    // We already fetch the client secret inside the PaymentForm component
+    setShowPayment(true);
+  };
+
+  const handleReset = () => {
+    setShowPayment(false);
+    setPaymentSuccess(false);
+  };
+
+  const options: StripeElementsOptions | undefined = clientSecret
+    ? { clientSecret }
+    : undefined;
+
+  if (paymentSuccess) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+        <div className="bg-white rounded-lg shadow-xl p-8 max-w-md w-full">
+          <PaymentSuccess onReset={handleReset} />
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-2xl mx-auto w-full">
+        <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
+          {!showPayment ? (
+            // Product Display View
+            <div className="md:flex">
+              <div className="md:w-1/2">
+                <img
+                  src={product.image}
+                  alt={product.name}
+                  className="w-full h-64 md:h-full object-cover"
+                  onError={(e) => {
+                    e.currentTarget.src =
+                      "https://placehold.co/400x300/e2e8f0/64748b?text=Image+Not+Found";
+                  }}
+                />
+              </div>
+              <div className="md:w-1/2 p-8 flex flex-col justify-center">
+                <h2 className="text-3xl font-bold text-gray-900 mb-4">
+                  {product.name}
+                </h2>
+                <p className="text-gray-600 mb-6">{product.description}</p>
+                <div className="flex items-baseline justify-between mb-8">
+                  <span className="text-4xl font-extrabold text-gray-900">
+                    ${(product.price / 100).toFixed(2)}
+                  </span>
+                </div>
+                <button
+                  onClick={handleBuyNow}
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition-transform transform hover:scale-105 flex items-center justify-center space-x-2 text-lg"
+                >
+                  <FiShoppingCart className="w-6 h-6" />
+                  <span>Buy Now</span>
+                </button>
+              </div>
+            </div>
+          ) : (
+            // Payment Form View
+            <div className="p-8">
+              <div className="flex items-center space-x-4 mb-6 pb-6 border-b">
+                <img
+                  src={product.image}
+                  alt={product.name}
+                  className="w-20 h-20 object-cover rounded-lg shadow-md"
+                  onError={(e) => {
+                    e.currentTarget.src =
+                      "https://placehold.co/80x80/e2e8f0/64748b?text=Img";
+                  }}
+                />
+                <div className="flex-1">
+                  <h3 className="text-lg font-semibold text-gray-900">
+                    {product.name}
+                  </h3>
+                  <p className="text-2xl font-bold text-gray-800">
+                    ${(product.price / 100).toFixed(2)}
+                  </p>
+                </div>
+              </div>
+
+              <Elements stripe={stripePromise}>
+                <PaymentForm
+                  product={product}
+                  onSuccess={() => setPaymentSuccess(true)}
+                />
+              </Elements>
+
+              <button
+                onClick={() => setShowPayment(false)}
+                className="mt-6 text-center w-full text-gray-600 hover:text-gray-800 text-sm font-medium"
+              >
+                ← Back
+              </button>
+            </div>
+          )}
+        </div>
+        <div className="text-center mt-4">
+          <p className="text-xs text-gray-500">Use the following test card:</p>
+          <p className="text-xs font-mono text-gray-600">
+            Card: 4242 4242 4242 4242 | Exp: Any future date | CVC: 123
+          </p>
+        </div>
+      </div>
     </div>
   );
 }
